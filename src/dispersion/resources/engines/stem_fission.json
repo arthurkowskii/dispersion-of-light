@@ -1,0 +1,19 @@
+{
+  "id": "stem-fission",
+  "name": "Stem Fission",
+  "version": "1.0.0",
+  "protocol_version": 1,
+  "runtime": "torch-cuda-2.11",
+  "max_channels": 2,
+  "description": "Séparation de musique en voix, batterie, basse et autres instruments, ou déréverbération de voix isolées.",
+  "operations": [
+    {
+      "id": "separate",
+      "label": "Séparer en stems"
+    },
+    {
+      "id": "dereverb",
+      "label": "Déréverbérer des voix isolées"
+    }
+  ]
+}

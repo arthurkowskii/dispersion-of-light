@@ -1,0 +1,114 @@
+{
+  "base_url": "https://huggingface.co/facebook/stem-fission/resolve/main/",
+  "models": [
+    {
+      "id": "v1-Small",
+      "name": "Stem Fission v1-Small",
+      "engine_id": "stem-fission",
+      "kind": "separate",
+      "description": "Rapide et léger : le choix par défaut pour traiter un morceau ou une file d'attente.",
+      "stems": ["vocals", "drums", "bass", "other"],
+      "stem_labels": {
+        "vocals": "Voix",
+        "drums": "Batterie",
+        "bass": "Basse",
+        "other": "Autres instruments"
+      },
+      "residual": null,
+      "vram_gb": 4.0,
+      "quality": [
+        {"id": "medium", "label": "Rapide", "detail": "1 passe · 1×"},
+        {"id": "highest", "label": "Meilleure", "detail": "1 passe · 2× plus lent"}
+      ],
+      "default_quality": "medium",
+      "files": [
+        {
+          "filename": "stem-fission-v1-Small-encoder-da2aaa09.pt",
+          "size": 1612655987,
+          "sha256": "da2aaa09c546e89a4cb7329797e0dc8c7430befb42652e62fe184f6b71b3ceee"
+        },
+        {
+          "filename": "stem-fission-v1-Small-separator-967e9642.pt",
+          "size": 161745483,
+          "sha256": "967e9642af28005e741453542be00846cccb0dbd58bff67c0164514f60ebcef3"
+        }
+      ]
+    },
+    {
+      "id": "v1-Large",
+      "name": "Stem Fission v1-Large",
+      "engine_id": "stem-fission",
+      "kind": "separate",
+      "description": "Qualité maximale, modèle de référence de Meta. Plus lent et plus gourmand en VRAM.",
+      "stems": ["vocals", "drums", "bass", "other"],
+      "stem_labels": {
+        "vocals": "Voix",
+        "drums": "Batterie",
+        "bass": "Basse",
+        "other": "Autres instruments"
+      },
+      "residual": "other",
+      "vram_gb": 7.0,
+      "quality": [
+        {"id": "medium", "label": "Rapide", "detail": "1 passe · 1×"},
+        {"id": "high", "label": "Équilibrée", "detail": "3 passes · 3× plus lent"},
+        {"id": "highest", "label": "Maximale", "detail": "3 passes · 6× plus lent"}
+      ],
+      "default_quality": "highest",
+      "files": [
+        {
+          "filename": "stem-fission-v1-Large-encoder-8045edcd.pt",
+          "size": 3358700595,
+          "sha256": "8045edcdb23bb2c459b9a8ffc6d4654a3938d0bc255d7e64f1b551ba56318269"
+        },
+        {
+          "filename": "stem-fission-v1-Large-vocals-9b7b98a7.pt",
+          "size": 259305076,
+          "sha256": "9b7b98a72ad7f755ece33f4487fbeaedb1675a5706ea5548097a0d4332ce6331"
+        },
+        {
+          "filename": "stem-fission-v1-Large-drums-d6cba0a7.pt",
+          "size": 259293975,
+          "sha256": "d6cba0a7d0a549e09a0ade99a0e9678b76b4d3e05b6840b868324fe23a35fac2"
+        },
+        {
+          "filename": "stem-fission-v1-Large-bass-ebeedc44.pt",
+          "size": 259293690,
+          "sha256": "ebeedc44bbda1b64a4640c20b218326ae4bb34ce2ac99e070b604f1d72b54f5d"
+        }
+      ]
+    },
+    {
+      "id": "dereverb-v1-Large",
+      "name": "Déréverbération v1-Large",
+      "engine_id": "stem-fission",
+      "kind": "dereverb",
+      "description": "À utiliser sur des voix isolées : sépare les voix sèches de la réverbération.",
+      "stems": ["vocals", "reverb"],
+      "stem_labels": {
+        "vocals": "Voix sèches",
+        "reverb": "Réverbération"
+      },
+      "residual": "reverb",
+      "vram_gb": 7.0,
+      "quality": [
+        {"id": "medium", "label": "Rapide", "detail": "1 passe · 1×"},
+        {"id": "high", "label": "Équilibrée", "detail": "3 passes · 3× plus lent"},
+        {"id": "highest", "label": "Maximale", "detail": "3 passes · 6× plus lent"}
+      ],
+      "default_quality": "highest",
+      "files": [
+        {
+          "filename": "stem-fission-dereverb-v1-Large-encoder-1b0c2502.pt",
+          "size": 3358700595,
+          "sha256": "1b0c2502a00881cf2d9448030fd36070159c257a52eabc74890b93ddbfa0e8eb"
+        },
+        {
+          "filename": "stem-fission-dereverb-v1-Large-separator-c089cc9b.pt",
+          "size": 275979659,
+          "sha256": "c089cc9b9369fda43719edb570abfd07ae90e8e97d4683e08dae66e0d6cf6528"
+        }
+      ]
+    }
+  ]
+}
