@@ -160,10 +160,14 @@ uv run python scripts/build_portable.py
 
 ### UI (PySide6)
 
-- Fenêtre 1220×820 min 1060×720, thème sombre, `Fusion` + QSS + palette sombre (`ui/style.py`, `ui/app.py`). Icônes SVG `resources/icons/` (chevron, check) référencées par URL `file://` dans le QSS.
+- Fenêtre 1220×820 min 1060×720, interface **minimaliste anthracite** inspirée de Ceramic Follow : `Fusion` + QSS + palette sombre neutre (`ui/style.py`, `ui/app.py`).
+  - Palette : fond/cartes `#1A1B1D`, puits/inputs `#121315`, contrôles `#292B2E`, bordures `#2D2F32`/`#4A4D51`, texte `#EDECE6`, texte secondaire `#A4A6A7`, accent ambre unique `#F2A361`. Aucun dégradé, coins à 4–6 px, titres de section en petites capitales grises, valeurs numériques en mono (`Cascadia Mono`/`Consolas`).
+  - En-tête : logo prisme (voir ci-dessous), titre et sous-titre à gauche, état runtime en texte simple à droite (vert si CUDA, ambre si CPU, rouge en erreur).
+  - Logo : prisme triangulaire traversé par un faisceau blanc cassé qui se disperse en six bandes plates (rouge, orange, jaune, vert, bleu, violet) — hommage original à *The Dark Side of the Moon*, dessiné en vectoriel dans `ui/widgets.py` (`_draw_prism_mark`, `_draw_icon`, `PrismMark`, `make_app_icon`). Rendu 100×100 normalisé, sans image externe pour l'icône d'application. Assets PNG générés : `assets/icon.png` (icône complète 512 px) et `assets/logo.png` (marque transparente 512 px).
+  - Icônes SVG `resources/icons/` (chevron, check) référencées par URL `file://` dans le QSS.
 - Gauche : carte fichiers (état vide avec hint, table 4 colonnes Fichier/Format/Durée/État, sélection multiple, retrait, vidage). Glisser-déposer accepté sur toute la fenêtre ; drop désactivé pendant un batch.
-- Droite (scrollable, largeur 384) : modèle, description, méta VRAM/poids + badge poids installés/téléchargement auto, stems (checkboxes disposées en grille), qualité + hint contextuel, dossier de destination, format d'export + hint.
-- Bas : label de statut, compteur `x / N`, barre de progression, boutons Ouvrir le dossier / Annuler / Lancer la séparation.
+- Droite (scrollable, largeur 372) : modèle, description, méta VRAM/poids + badge poids installés/téléchargement auto, stems (checkboxes disposées en grille), qualité + hint contextuel, dossier de destination, format d'export + hint.
+- Bas : label de statut, compteur `x / N`, barre de progression fine (5 px), boutons Ouvrir le dossier / Annuler / Lancer la séparation.
 - États de ligne : En attente, Démarrage…, Téléchargement, Décodage, Chargement…, Lecture…, Séparation, Finalisation, Écriture, Terminé, Erreur, Interrompu, Annulé.
 - `BatchThread` (QThread) crée un `EngineClient`, fait `hello`, puis exécute les jobs séquentiellement ; signaux Qt vers l'UI. Annulation : `cancel_event` + `EngineClient.cancel(job_id)` ; UI passe `_cancel_requested`.
 - Un job en échec non fatal (fichier invalide, > 2 canaux, téléchargement…) n'arrête pas la file ; les codes `engine_*`, `protocol_*`, `ffmpeg_missing`, `cuda_unavailable`, `cuda_oom` sont fatals au batch (le reste est marqué Interrompu).
@@ -214,14 +218,16 @@ Worker (python -m dispersion.worker, processus séparé)
 | `src/dispersion/worker.py` | boucle protocole, thread de job, gestion cancel/shutdown/erreurs |
 | `src/dispersion/ui/main_window.py` | `MainWindow`, logique de file, signaux, états |
 | `src/dispersion/ui/batch_runner.py` | `BatchThread(QThread)`, orchestration d'un batch dans le worker |
-| `src/dispersion/ui/style.py`, `widgets.py`, `app.py` | thème/QSS, composants (icône prisme, strip spectral, formats), entrée GUI |
+| `src/dispersion/ui/style.py`, `widgets.py`, `app.py` | palette/QSS anthracite, logo prisme vectoriel (`_draw_prism_mark`, `_draw_icon`, `PrismMark`, `make_app_icon`), composants et formats, entrée GUI (`apply_theme` force `Fusion`) |
 | `src/dispersion/resources/engines/stem_fission.json` | manifeste moteur |
 | `src/dispersion/resources/models.json` | catalogue des modèles/poids |
 | `src/dispersion/resources/icons/*.svg` | icônes check/chevron pour le QSS |
+| `assets/icon.png`, `assets/logo.png` | exports PNG 512 px du logo (icône complète / marque transparente), à régénérer si le dessin change |
 | `src/stem_fission/` | code amont vendorisé (ne pas modifier sans raison ; voir NOTICE) |
 | `tests/` | 72 tests unitaires/UI + 3 tests d'intégration ; `fakes.py`/`fake_worker.py` sont des doublures |
 | `scripts/benchmark.py` | benchmark temps/RAM/VRAM |
 | `scripts/build_portable.py` | bundle portable Windows dans `dist/` |
+| `scripts/export_logo.py` | régénère `assets/icon.png` et `assets/logo.png` depuis le dessin vectoriel |
 | `scripts/setup_ffmpeg.ps1` | téléchargement FFmpeg de dev |
 | `docs/` | architecture, benchmark, capture UI |
 | `launch.cmd` | lanceur GUI depuis les sources (`.venv\Scripts\pythonw.exe -m dispersion gui`) |
@@ -272,7 +278,7 @@ Worker (python -m dispersion.worker, processus séparé)
 6. **Fonctions absentes** : lecteur de stems intégré, waveform/spectrogramme, sélection de piste multipiste, downmix surround, éditeur, chaînage graphique, historique de projet persistant, SDK de plugins public, e2e UI pilotée par souris/clavier (les tests UI sont offscreen et appellent les méthodes).
 7. **TorchCodec** : déclaré par Stem Fission mais non utilisé ; tout le décodage passe par FFmpeg CLI et `_load_wav`. À exclure du packaging si l'on veut réduire les dépendances (actuellement `.venv` ne l'a pas car on n'installe pas le paquet `stem-fission` upstream, seulement son code vendorisé).
 8. **Vendorisation** : `src/stem_fission/` utilise des imports absolus `stem_fission.*` et quelques API privées (`_load_wav`). Mettre à jour = recopier le package amont, mettre à jour le commit dans `NOTICE.md`, revérifier catalogue/poids/parité.
-9. **UI** : la qualité visuelle a été vérifiée via capture native et `ui_preview.py` temporaire ; pas de test de rendu automatisé. QSS + `Fusion` obligatoire (le style natif Windows ignore plusieurs règles). Les icônes QSS sont chargées par URL fichier absolue (`style.ICONS`), donc le bundle doit contenir `resources/icons/`.
+9. **UI** : la qualité visuelle a été vérifiée via capture native (`docs/ui-preview.png`) et scripts de prévisualisation temporaires ; pas de test de rendu automatisé. QSS + `Fusion` obligatoire (le style natif Windows ignore plusieurs règles). Les icônes QSS sont chargées par URL fichier absolue (`style.ICONS`), donc le bundle doit contenir `resources/icons/`. Le logo est dessiné à la main dans `widgets.py` : pas de fichier image requis au runtime, mais `assets/icon.png` et `assets/logo.png` doivent être régénérés après modification du dessin.
 10. **Fallback CPU** : fonctionne (float32) mais très lent ; aucun message d'estimation ; `DISPERSION_DEVICE=cpu` non couvert par les tests d'intégration.
 11. **Multi-modèles** : le silo de poids est `models/stem-fission/<model_id>` et l'URL de base est globale dans `models.json` ; un futur moteur avec un autre dépôt HF devra pouvoir surcharger `base_url` par modèle.
 
@@ -311,6 +317,7 @@ Worker (python -m dispersion.worker, processus séparé)
 ### Pièges connus
 
 - **Qt sur Windows** : `QApplication.setStyle("Fusion")` est indispensable pour que le QSS s'applique (headers de table, combos). Les flèches de combo et coches sont des SVG référencés par `style.ICONS` ; ne pas laisser Qt dessiner les flèches avec un pseudo-triangle QSS (rendu cassé).
+- **Thème minimaliste anthracite (référence Ceramic Follow)** : pas de dégradés, pas de bandeau coloré, un seul accent `#F2A361`. Toute nouvelle couleur doit passer par les tokens de `ui/style.py`. Le logo prisme est défini en coordonnées 0–100 dans `widgets.py` ; les couleurs des six bandes sont `style.BEAM_COLORS`. Après modification : `uv run python scripts/export_logo.py` puis régénérer `docs/ui-preview.png` (capture native, pas offscreen, pour les polices).
 - **`pythonw.exe`** : le worker doit être lancé avec `python.exe` (géré par `default_worker_command`). Sans cela, les flux stdio du worker peuvent être invalides.
 - **`QThread` / signaux** : `BatchThread` émet ses signaux avant de retourner ; `_on_batch_finished` remet `self._thread = None`. `qtbot.waitUntil(lambda: window._thread is None)` est le mécanisme utilisé dans les tests UI.
 - **`CatalogError`** hérite de `DispersionError` (`code="catalog_error"`), sinon les CLI/UI ne l'attrapent pas.

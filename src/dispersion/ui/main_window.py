@@ -41,7 +41,6 @@ from dispersion.ui import style
 from dispersion.ui.batch_runner import BatchThread
 from dispersion.ui.widgets import (
     PrismMark,
-    SpectrumStrip,
     format_duration,
     format_elapsed,
     format_go,
@@ -114,16 +113,15 @@ class MainWindow(QMainWindow):
         outer = QVBoxLayout(root)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
-        outer.addWidget(SpectrumStrip())
 
         body = QVBoxLayout()
-        body.setContentsMargins(28, 20, 28, 18)
-        body.setSpacing(16)
+        body.setContentsMargins(26, 20, 26, 16)
+        body.setSpacing(14)
         outer.addLayout(body, 1)
         body.addLayout(self._build_header())
 
         content = QHBoxLayout()
-        content.setSpacing(16)
+        content.setSpacing(14)
         content.addWidget(self._build_files_card(), 1)
         content.addWidget(self._build_settings_card())
         body.addLayout(content, 1)
@@ -131,20 +129,20 @@ class MainWindow(QMainWindow):
 
     def _build_header(self) -> QHBoxLayout:
         header = QHBoxLayout()
-        header.setSpacing(12)
-        header.addWidget(PrismMark(size=42))
+        header.setSpacing(10)
+        header.addWidget(PrismMark(size=38))
         titles = QVBoxLayout()
-        titles.setSpacing(1)
+        titles.setSpacing(0)
         title = QLabel("Dispersion of Light")
         title.setObjectName("appTitle")
-        subtitle = QLabel("Studio de séparation de stems · traitement local sur GPU")
+        subtitle = QLabel("Séparation de stems · traitement local")
         subtitle.setObjectName("appSubtitle")
         titles.addWidget(title)
         titles.addWidget(subtitle)
         header.addLayout(titles)
         header.addStretch(1)
         self.runtime_chip = QLabel("Moteur · prêt à démarrer")
-        self.runtime_chip.setObjectName("chip")
+        self.runtime_chip.setObjectName("runtimeStatus")
         self.runtime_chip.setToolTip("Le moteur d'inférence démarre au lancement de la séparation.")
         header.addWidget(self.runtime_chip, 0, Qt.AlignmentFlag.AlignVCenter)
         return header
@@ -153,8 +151,8 @@ class MainWindow(QMainWindow):
         self.files_card = QFrame()
         self.files_card.setProperty("card", True)
         layout = QVBoxLayout(self.files_card)
-        layout.setContentsMargins(18, 16, 18, 16)
-        layout.setSpacing(10)
+        layout.setContentsMargins(16, 14, 16, 14)
+        layout.setSpacing(9)
 
         header = QHBoxLayout()
         header.setSpacing(6)
@@ -222,7 +220,7 @@ class MainWindow(QMainWindow):
     def _build_settings_card(self) -> QFrame:
         card = QFrame()
         card.setProperty("card", True)
-        card.setFixedWidth(384)
+        card.setFixedWidth(372)
         card_layout = QVBoxLayout(card)
         card_layout.setContentsMargins(0, 0, 0, 0)
 
@@ -236,8 +234,8 @@ class MainWindow(QMainWindow):
         )
         inner = QWidget()
         layout = QVBoxLayout(inner)
-        layout.setContentsMargins(20, 16, 20, 12)
-        layout.setSpacing(7)
+        layout.setContentsMargins(18, 14, 18, 12)
+        layout.setSpacing(6)
         scroll.setWidget(inner)
         card_layout.addWidget(scroll)
 
@@ -265,7 +263,7 @@ class MainWindow(QMainWindow):
         meta_row = QHBoxLayout()
         meta_row.setSpacing(8)
         self.model_meta = QLabel("")
-        self.model_meta.setObjectName("hint")
+        self.model_meta.setObjectName("metaValue")
         self.installed_badge = QLabel("")
         self.installed_badge.setObjectName("installedBadge")
         meta_row.addWidget(self.model_meta)
@@ -709,8 +707,6 @@ class MainWindow(QMainWindow):
             self.runtime_chip.setToolTip(
                 "CUDA n'est pas disponible : la séparation fonctionnera mais sera très lente."
             )
-        self.runtime_chip.style().unpolish(self.runtime_chip)
-        self.runtime_chip.style().polish(self.runtime_chip)
 
     def _update_controls(self, *_args: object) -> None:
         running = self._is_running()
